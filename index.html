@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Работа КЗ — Telegram-бот для поиска вакансий по всему Казахстану</title>
+  <meta name="description" content="Бесплатный Telegram-бот Работа КЗ (KZ Job Radar): мониторинг 26 каналов с вакансиями каждые 5 минут. Фильтр по 19 городам Казахстана — Алматы, Астана, Шымкент, Костанай, Караганда и другие.">
+  <meta name="keywords" content="работа Казахстан телеграм бот, вакансии Костанай телеграм, поиск работы Казахстан, вакансии Алматы Астана телеграм, KZ Job Radar, @kz_job_radar_bot, мониторинг вакансий КЗ">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Работа КЗ — Поиск вакансий в Telegram по всему Казахстану">
+  <meta property="og:description" content="Мониторинг 26 рабочих Telegram-каналов Казахстана. Фильтр по 19 городам, сферам и своим ключевым словам. Бесплатно до 3 свежих вакансий в день.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://t.me/kz_job_radar_bot">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Работа КЗ — Telegram-бот поиска вакансий">
+  <meta name="twitter:description" content="Свежие вакансии из 26 Telegram-каналов Казахстана с фильтром по городам и сферам.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Работа КЗ — KZ Job Radar",
+    "operatingSystem": "Telegram (Android, iOS, Desktop, Web)",
+    "applicationCategory": "BusinessApplication",
+    "description": "Telegram-бот для автоматического мониторинга 26 каналов с вакансиями по всему Казахстану с фильтрацией по 19 городам, 8 сферам и ключевым словам.",
+    "url": "https://t.me/kz_job_radar_bot",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "KZT"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Бот Работа КЗ бесплатный?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Да. Базовый доступ бесплатный: до 3 свежих вакансий в день с выбором города, сфер и своих ключевых слов. Безлимит на 24 часа можно открыть за просмотр рекламы или оформить доступ без рекламы на 30 дней за 50 Telegram Stars."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Какие города Казахстана поддерживаются?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Поддерживается поиск по всему Казахстану и отдельно по городам: Алматы, Астана, Шымкент, Караганда, Актобе, Атырау, Актау, Костанай, Павлодар, Тараз, Уральск, Кызылорда, Петропавловск, Усть-Каменогорск, Семей, Кокшетау, Туркестан и другие."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Как быстро приходят новые вакансии?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Бот проверяет 26 рабочих Telegram-каналов каждые 5 минут и сразу отправляет подходящие объявления с прямой ссылкой на пост. Также есть команда /jobs, чтобы сразу посмотреть последние вакансии из базы."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-card: #0e1c30;
+      --bg-chip: #132742;
+      --border: #1e3758;
+      --text: #eef5ff;
+      --muted: #9eb4d1;
+      --accent: #22b8f3;
+      --accent-hover: #4ac9fa;
+      --accent-ink: #041322;
+      --ok: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(34, 184, 243, 0.22), transparent 46%),
+        radial-gradient(circle at 85% 25%, rgba(18, 92, 168, 0.16), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      padding: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #102a4a, #0b1c33);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      font-size: 1.1rem;
+    }
+
+    .nav-cta {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .nav-cta:hover {
+      border-color: var(--accent);
+    }
+
+    .hero {
+      padding: 48px 0 36px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(34, 184, 243, 0.12);
+      border: 1px solid rgba(34, 184, 243, 0.35);
+      color: #8be0ff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 5vw, 3.1rem);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      max-width: 780px;
+      margin: 0 auto 16px;
+    }
+
+    .accent {
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 2.2vw, 1.16rem);
+      color: var(--muted);
+      max-width: 650px;
+      margin: 0 auto 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 10px 30px rgba(34, 184, 243, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .handle-note {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .handle-note code {
+      color: #c9e8ff;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 34px 0 42px;
+    }
+
+    .stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    section {
+      padding: 26px 0;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      margin-bottom: 16px;
+      letter-spacing: -0.015em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--bg-chip);
+      border: 1px solid var(--border);
+      color: #d6e8ff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .plan-price {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 6px 0 10px;
+    }
+
+    .plan-list {
+      list-style: none;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .plan-list li {
+      margin-bottom: 6px;
+    }
+
+    .plan-list li::before {
+      content: "✓ ";
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .faq details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+
+    .faq summary {
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .faq summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq summary::after {
+      content: "+";
+      float: right;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .faq details[open] summary::after {
+      content: "−";
+    }
+
+    .faq p {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 0.94rem;
+    }
+
+    .bottom-cta {
+      margin: 34px 0 24px;
+      padding: 30px 22px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(34, 184, 243, 0.14), rgba(14, 28, 48, 0.96));
+      border: 1px solid rgba(34, 184, 243, 0.35);
+      text-align: center;
+    }
+
+    .bottom-cta p {
+      color: var(--muted);
+      max-width: 560px;
+      margin: 8px auto 20px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 30px;
+      padding: 20px 0 34px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    footer a {
+      color: #8be0ff;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding-top: 32px;
+      }
+      .stats {
+        grid-template-columns: 1fr;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">📡</div>
+        <span>KZ Job Radar</span>
+      </div>
+      <a class="nav-cta" href="https://t.me/kz_job_radar_bot" target="_blank" rel="noopener">Открыть бота</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="badge"><span class="dot"></span> Работает в Telegram 24/7</div>
+        <h1>Свежие вакансии по всему <span class="accent">Казахстану</span> в одном Telegram-боте</h1>
+        <p class="subtitle">
+          Бот «Работа КЗ — Поиск вакансий» каждые 5 минут проверяет 26 рабочих Telegram-каналов и присылает только то, что подходит под твой город, сферу и ключевые слова.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://t.me/kz_job_radar_bot" target="_blank" rel="noopener">Открыть в Telegram</a>
+          <a class="btn btn-secondary" href="https://t.me/kz_job_radar_bot/App" target="_blank" rel="noopener">Запустить Mini App</a>
+        </div>
+        <div class="handle-note">Поиск в Telegram: <code>@kz_job_radar_bot</code></div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-num">26</div>
+            <div class="stat-label">рабочих каналов Казахстана</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">19</div>
+            <div class="stat-label">городов и вся РК</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">5 мин</div>
+            <div class="stat-label">интервал проверки новых постов</div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Как это экономит время</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Точный фильтр по городу и сфере</h3>
+            <p>Не нужно листать десятки каналов вручную. Выбираешь один город или всю РК, отмечаешь нужные сферы и добавляешь свои слова (например: «удалённо», «без опыта», «бариста»).</p>
+          </div>
+          <div class="card">
+            <h3>Свежие вакансии сразу (/jobs)</h3>
+            <p>После запуска не нужно ждать часами — кнопка «Свежие вакансии сейчас» сразу показывает последние подходящие объявления из базы с прямой ссылкой на пост.</p>
+          </div>
+          <div class="card">
+            <h3>Прямые контакты без посредников</h3>
+            <p>Каждое уведомление ведёт напрямую к исходному посту в Telegram-канале — можно сразу позвонить или написать работодателю.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Города Казахстана</h2>
+        <div class="chips">
+          <span class="chip">Весь Казахстан</span>
+          <span class="chip">Алматы</span>
+          <span class="chip">Астана</span>
+          <span class="chip">Шымкент</span>
+          <span class="chip">Караганда</span>
+          <span class="chip">Актобе</span>
+          <span class="chip">Атырау</span>
+          <span class="chip">Актау</span>
+          <span class="chip">Костанай</span>
+          <span class="chip">Павлодар</span>
+          <span class="chip">Тараз</span>
+          <span class="chip">Уральск</span>
+          <span class="chip">Кызылорда</span>
+          <span class="chip">Петропавловск</span>
+          <span class="chip">Усть-Каменогорск</span>
+          <span class="chip">Семей</span>
+          <span class="chip">Кокшетау</span>
+          <span class="chip">Туркестан</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Сферы работы</h2>
+        <div class="chips">
+          <span class="chip">IT и разработка</span>
+          <span class="chip">SMM и маркетинг</span>
+          <span class="chip">Дизайн</span>
+          <span class="chip">Продажи</span>
+          <span class="chip">HoReCa / общепит</span>
+          <span class="chip">Логистика и доставка</span>
+          <span class="chip">Офис и админ</span>
+          <span class="chip">Тех. персонал и производство</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Тарифы</h2>
+        <div class="plans">
+          <div class="card">
+            <h3>Базовый</h3>
+            <div class="plan-price">0 ₸</div>
+            <ul class="plan-list">
+              <li>До 3 свежих вакансий в день</li>
+              <li>Выбор города, сфер и своих слов</li>
+              <li>Доступ к команде /jobs</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Безлимит на 24 часа</h3>
+            <div class="plan-price">За рекламу</div>
+            <ul class="plan-list">
+              <li>Снятие дневного лимита на сутки</li>
+              <li>Краткая выжимка и черновик отклика</li>
+              <li>Продлевается прямо в Telegram</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Без рекламы (30 дней)</h3>
+            <div class="plan-price">50 ⭐️</div>
+            <ul class="plan-list">
+              <li>Безлимитные уведомления на месяц</li>
+              <li>Работает без ежедневной рекламы</li>
+              <li>Или +3 дня бесплатно за приглашённого друга</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="faq">
+        <h2>Частые вопросы</h2>
+        <details>
+          <summary>Бот действительно бесплатный?</summary>
+          <p>Да. Базовый режим бесплатный и не требует привязки карты: ты получаешь до 3 свежих вакансий в день и можешь пользоваться поиском по городам и сферам. Безлимит на сутки открывается по желанию за просмотр рекламы или на месяц за 50 Telegram Stars.</p>
+        </details>
+        <details>
+          <summary>Откуда берутся вакансии?</summary>
+          <p>Бот автоматически отслеживает 26 открытых Telegram-каналов с вакансиями по Казахстану (общих, IT/диджитал и городских) каждые 5 минут.</p>
+        </details>
+        <details>
+          <summary>Как начать пользоваться?</summary>
+          <p>Нажми кнопку «Открыть в Telegram», отправь /start, выбери город и сферы работы — или сразу нажми «Свежие вакансии сейчас» (/jobs).</p>
+        </details>
+      </section>
+
+      <div class="bottom-cta">
+        <h2>Попробуй поиск вакансий прямо сейчас</h2>
+        <p>Запуск занимает 10 секунд — выбери город и сразу посмотри свежие объявления из каналов Казахстана.</p>
+        <a class="btn btn-primary" href="https://t.me/kz_job_radar_bot" target="_blank" rel="noopener">Перейти в @kz_job_radar_bot</a>
+      </div>
+    </main>
+
+    <footer>
+      <span>© 2026 KZ Job Radar — Работа КЗ</span>
+      <span>Вопросы и предложения: <a href="https://t.me/T0KEH" target="_blank" rel="noopener">@T0KEH</a></span>
+    </footer>
+  </div>
+</body>
+</html>
